@@ -32,9 +32,14 @@ from prometheus_x.cognition.dream_cycle import DreamCycleEngine
 from prometheus_x.cognition.speculative import SpeculativeEvolution
 from prometheus_x.cognition.preflection import PreflectionEngine
 from prometheus_x.cognition.cantante import CANTANTE
-from prometheus_x.cognition.eval_harness import EvalHarness
+from prometheus_x.cognition.eval_harness import EvalHarnessV2
 from prometheus_x.cognition.introspection import AgentIntrospection
 from prometheus_x.acceleration.dd_tree import DDTree
+from prometheus_x.cognition.evidence_accumulator import EvidenceAccumulator
+from prometheus_x.cognition.trace_distiller import TraceDistiller
+from prometheus_x.cognition.loop_orchestrator import LoopOrchestrator, LoopPhase
+from prometheus_x.cognition.anti_learning import AntiLearningCurator
+from prometheus_x.evolution.dag_scheduler import DAGScheduler, DAGNode
 
 
 class PrometheusX:
@@ -55,7 +60,7 @@ class PrometheusX:
         self.speculative = SpeculativeEvolution()
         self.preflection = PreflectionEngine()
         self.cantante = CANTANTE()
-        self.eval_harness = EvalHarness()
+        self.eval_harness = EvalHarnessV2()
         self.introspection = AgentIntrospection()
         self.mars = MARSBeliefMemory()
         self.ddtree = DDTree()
@@ -63,6 +68,7 @@ class PrometheusX:
         self.security_reviewer = SecurityReviewer()
         self.ecosystem = SkillEcosystem()
         self.organ_pipeline = OrganPipeline(llm=self.llm)
+        self.subagent_pipeline = SubagentOrganPipeline()
         self.evolution = EvolutionEngine(num_islands=3)
         # V2 strengthening mechanisms
         self.closed_loop = ClosedLoopDiagnostics()
@@ -70,6 +76,12 @@ class PrometheusX:
         self.trust_grader = TrustGrader()
         self.action_hooks = ActionHookManager()
         self.escape_valve = EscapeValve()
+        # V3 breakthrough mechanisms (from papers)
+        self.evidence_accum = EvidenceAccumulator()
+        self.trace_distiller = TraceDistiller()
+        self.loop_orch = LoopOrchestrator()
+        self.curator = AntiLearningCurator()
+        self.dag_scheduler = DAGScheduler()
 
     def remember(self, content: str, category: str = "fact", **kwargs) -> MemoryEntry:
         """Store a new memory with governance checks + auto-triggered mechanisms.
@@ -103,9 +115,25 @@ class PrometheusX:
             self.monitor.record_metric("write_blocked_gate", 1.0)
             return entry  # P3: DO NOT store — write is a decision
 
+        # Anti-learning curator check
+        verdict = self.curator.should_learn(
+            content=content, source="memory", category=category,
+            importance=entry.importance,
+        )
+        if verdict.decision.value == "reject":
+            entry.metadata["curator_rejected"] = True
+            self.monitor.record_metric("write_blocked_curator", 1.0)
+            return entry
+
         # Actually store
         self.store.put_memory(entry)
         self.monitor.record_metric("memory_write", 1.0)
+
+        # Evidence accumulation
+        self.evidence_accum.record(
+            operation_id=entry.id, operation_type="memory_write",
+            signal=1.0 if entry.importance >= 0.5 else -0.5,
+        )
 
         # AUTO-TRIGGER: MARS extract (build belief memory from every write)
         self.mars.extract(content)
@@ -132,6 +160,13 @@ class PrometheusX:
 
         self.monitor.record_metric("memory_recall", len(results))
 
+        # Trace distillation
+        self.trace_distiller.record(
+            operation="recall", inputs={"query": query},
+            outputs={"results_count": len(results)},
+            success=len(results) > 0, duration_ms=0,
+        )
+
         # AUTO-TRIGGER: SpeculativeEvolution scan (detect fork triggers in query context)
         if results:
             self.speculative.scan_for_triggers(query, "memory_recall")
@@ -157,9 +192,7 @@ class PrometheusX:
             result["mars_beliefs"] = len(self.mars.get_preferences())
 
         # AUTO-TRIGGER: EDRE equilibrium check
-        # (Check if evolution has been running and verify equilibrium)
         if self.evolution.generation > 0:
-            avg = sum(g.fitness for g in []) / max(1, 1)  # placeholder
             self.monitor.record_metric("evolution_generation", self.evolution.generation)
 
         self.monitor.record_metric("maintenance_cycles", 1.0)
@@ -206,11 +239,7 @@ class PrometheusX:
             return True
         return False
 
-    def maintain(self) -> dict:
-        """Run full lifecycle maintenance."""
-        result = self.lifecycle.run_maintenance()
-        self.monitor.record_metric("maintenance_cycles", 1.0)
-        return result
+
 
     def stats(self) -> dict:
         """System statistics."""
@@ -235,6 +264,8 @@ class PrometheusX:
                 "mars_preferences": len(self.mars.get_preferences()),
             },
             "monitor": self.monitor.get_health(),
+            "evidence": self.evidence_accum.summary(),
+            "curator": self.curator.summary(),
         }
 
     # ------------------------------------------------------------------
@@ -429,12 +460,6 @@ class PrometheusX:
     # Evolution API
     # ------------------------------------------------------------------
 
-    def evolve(self, population: list = None) -> list:
-        """Run one evolution cycle. Returns evolved population."""
-        if population is None:
-            population = [EvolutionGenome(code=f"init_{i}", fitness=0.3) for i in range(6)]
-        return self.evolution.evolve(population)
-
     def evolve_stats(self) -> dict:
         """Get evolution statistics."""
         return self.evolution.stats()
@@ -469,6 +494,30 @@ class PrometheusX:
         if result:
             return {"token": result.token, "score": result.score, "verified": result.verified}
         return None
+
+    # ------------------------------------------------------------------
+    # V3 Paper-Inspired Mechanisms API
+    # ------------------------------------------------------------------
+
+    def evidence_stats(self) -> dict:
+        """Get cross-batch evidence accumulation statistics."""
+        return self.evidence_accum.summary()
+
+    def trace_stats(self) -> dict:
+        """Get trace distillation statistics."""
+        return self.trace_distiller.summary()
+
+    def loop_audit(self) -> dict:
+        """Run loop health audit with 4 cost guards."""
+        return self.loop_orch.audit()
+
+    def curator_stats(self) -> dict:
+        """Get anti-learning curator statistics."""
+        return self.curator.summary()
+
+    def dag_summary(self) -> dict:
+        """Get DAG scheduler statistics."""
+        return self.dag_scheduler.summary()
 
 
 # ---------------------------------------------------------------------------
