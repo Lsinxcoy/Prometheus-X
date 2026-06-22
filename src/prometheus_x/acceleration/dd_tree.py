@@ -25,7 +25,7 @@ class DraftToken:
     parent: Optional[int] = None
     children: list[int] = field(default_factory=list)
 
-    def __lt__(self, other):
+    def __lt__(self, other: DraftToken) -> bool:
         return self.probability > other.probability
 
 
@@ -47,7 +47,7 @@ class BlockDiffusionDrafter:
     """
 
     def __init__(self, block_size: int = 8, temperature: float = 1.0,
-                 backend: str = "hash"):
+                 backend: str = "hash") -> None:
         self._block_size = block_size
         self._temperature = temperature
         self._backend = backend
@@ -109,7 +109,7 @@ class BlockDiffusionDrafter:
 class BestFirstHeapBuilder:
     """Build optimal draft tree using best-first search with beam width."""
 
-    def __init__(self, max_depth: int = 3, beam_width: int = 8):
+    def __init__(self, max_depth: int = 3, beam_width: int = 8) -> None:
         self._max_depth = max_depth
         self._beam_width = beam_width
 
@@ -145,7 +145,7 @@ class BestFirstHeapBuilder:
 class TreeAttentionVerifier:
     """Verify draft tokens using attention-weighted scoring."""
 
-    def __init__(self, verification_threshold: float = 0.5):
+    def __init__(self, verification_threshold: float = 0.5) -> None:
         self._threshold = verification_threshold
 
     def verify(self, tree: list[DraftToken], context: str) -> list[VerificationResult]:
@@ -179,7 +179,7 @@ class DDTree:
 
     def __init__(self, block_size: int = 8, max_depth: int = 3,
                  beam_width: int = 8, temperature: float = 1.0,
-                 verification_threshold: float = 0.5, backend: str = "hash"):
+                 verification_threshold: float = 0.5, backend: str = "hash") -> None:
         self.drafter = BlockDiffusionDrafter(block_size, temperature, backend)
         self.builder = BestFirstHeapBuilder(max_depth, beam_width)
         self.verifier = TreeAttentionVerifier(verification_threshold)

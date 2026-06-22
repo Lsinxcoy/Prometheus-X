@@ -11,6 +11,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any, Callable
 
 from prometheus_x.core.constants import (
     ANOMALY_WINDOW_SIZE,
@@ -43,7 +44,7 @@ class Alert:
 class ZScoreAnomalyDetector:
     """Z-score statistical anomaly + monotonic pattern detection."""
 
-    def __init__(self, z_threshold: float = ANOMALY_Z_THRESHOLD, window_size: int = ANOMALY_WINDOW_SIZE):
+    def __init__(self, z_threshold: float = ANOMALY_Z_THRESHOLD, window_size: int = ANOMALY_WINDOW_SIZE) -> None:
         self._z_threshold = z_threshold
         self._window_size = window_size
         self._values: dict[str, list[float]] = {}
@@ -121,7 +122,7 @@ class TrendPrediction:
 class TrendPredictor:
     """Linear trend extrapolation with confidence estimation."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._history: dict[str, list[tuple[float, float]]] = {}  # metric → [(timestamp, value)]
 
     def record(self, metric: str, value: float) -> None:
@@ -207,15 +208,15 @@ class ConsolidatedSkill:
 class CORALHeartbeat:
     """3-step self-reflection cycle: Reflect → Consolidate → Redirect."""
 
-    def __init__(self, consolidation_interval: int = 10):
+    def __init__(self, consolidation_interval: int = 10) -> None:
         self._consolidation_interval = consolidation_interval
         self._notes: list[ReflectionNote] = []
         self._skills: list[ConsolidatedSkill] = []
         self._task_count = 0
         self._last_consolidation = 0
 
-    def reflect(self, task: str, outcome: str, insights: list[str] = None,
-                mistakes: list[str] = None, improvements: list[str] = None) -> None:
+    def reflect(self, task: str, outcome: str, insights: list[str] | None = None,
+                mistakes: list[str] | None = None, improvements: list[str] | None = None) -> None:
         """Heartbeat 1: Write reflection note."""
         note = ReflectionNote(
             task=task, outcome=outcome,
@@ -288,11 +289,11 @@ class CORALHeartbeat:
 class ProactiveAlertManager:
     """4-level alerting with callback system."""
 
-    def __init__(self):
-        self._callbacks: dict[AlertLevel, list[callable]] = {level: [] for level in AlertLevel}
+    def __init__(self) -> None:
+        self._callbacks: dict[AlertLevel, list[Callable[[Alert], None]]] = {level: [] for level in AlertLevel}
         self._alerts: list[Alert] = []
 
-    def register(self, level: AlertLevel, callback: callable) -> None:
+    def register(self, level: AlertLevel, callback: Callable[[Alert], None]) -> None:
         """Register a callback for a specific alert level."""
         self._callbacks[level].append(callback)
 
@@ -306,7 +307,7 @@ class ProactiveAlertManager:
                 import logging
                 logging.warning(f"Alert callback failed: {e}")
 
-    def get_recent(self, level: AlertLevel = None, limit: int = 50) -> list[Alert]:
+    def get_recent(self, level: AlertLevel | None = None, limit: int = 50) -> list[Alert]:
         """Return recent alerts, optionally filtered by level."""
         alerts = self._alerts
         if level:
@@ -321,7 +322,7 @@ class ProactiveAlertManager:
 class MonitorSystem:
     """Unified monitoring: anomaly + prediction + CORAL + alerting."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.anomaly = ZScoreAnomalyDetector()
         self.predictor = TrendPredictor()
         self.coral = CORALHeartbeat()
@@ -334,7 +335,7 @@ class MonitorSystem:
         for alert in anomaly_alerts:
             self.alerts.fire(alert)
 
-    def get_health(self) -> dict:
+    def get_health(self) -> dict[str, Any]:
         """Return a health summary across all monitoring subsystems."""
         return {
             "alerts_count": len(self.alerts._alerts),

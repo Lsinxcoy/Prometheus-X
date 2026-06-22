@@ -7,6 +7,7 @@ Sources: Prometheus V3 services/ + V6 services/.
 from __future__ import annotations
 
 import time
+from typing import Callable
 
 from prometheus_x.core.schema import MemoryCategory, MemoryEntry, TrustLevel, dopamine_write_score
 from prometheus_x.memory.store import SQLiteStore
@@ -39,8 +40,8 @@ from prometheus_x.acceleration.dd_tree import DDTree
 class PrometheusX:
     """Unified API entry point — connects all 15 subsystems."""
 
-    def __init__(self, db_path: str = ":memory:", embedding_fn=None,
-                 llm_api_key: str = "", llm_base_url: str = ""):
+    def __init__(self, db_path: str = ":memory:", embedding_fn: Callable[[str], list[float]] | None = None,
+                 llm_api_key: str = "", llm_base_url: str = "") -> None:
         self.store = SQLiteStore(db_path)
         self.retriever = PolyphonicRetriever(self.store, embedding_fn=embedding_fn)
         self.lifecycle = LifecycleManager(self.store)

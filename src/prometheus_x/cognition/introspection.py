@@ -62,7 +62,7 @@ class AgentIntrospection:
     Source: affaan-m/ECC agent-introspection-debugging skill.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._history: list[IntrospectionReport] = []
         self._reasoning_trace: list[ReasoningStep] = []
         self._failure_patterns: dict[str, int] = {}
@@ -113,7 +113,7 @@ class AgentIntrospection:
             suggested_fix=fix,
         )
 
-    def reflect_on_outcome(self, task: str, success: bool, insights: list[str] = None) -> IntrospectionReport:
+    def reflect_on_outcome(self, task: str, success: bool, insights: list[str] | None = None) -> IntrospectionReport:
         """Reflect on the outcome of a task."""
         failure_modes = []
         if not success:

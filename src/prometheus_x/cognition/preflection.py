@@ -52,7 +52,7 @@ class PreflectionEngine:
     4. 综合评估给出proceed/avoid/caution建议
     """
 
-    def __init__(self, ucb_exploration: float = PREFLECTION_UCB_EXPLORATION):
+    def __init__(self, ucb_exploration: float = PREFLECTION_UCB_EXPLORATION) -> None:
         self._rules: list[Rule] = []
         self._ucb_exploration = ucb_exploration
         self._total_uses = 0

@@ -54,7 +54,7 @@ class MARSBeliefMemory:
     6种操作：extract / reinforce / weaken / consolidate / forget / resynthesize
     """
 
-    def __init__(self, event_buffer_size: int = MARS_EVENT_BUFFER_SIZE):
+    def __init__(self, event_buffer_size: int = MARS_EVENT_BUFFER_SIZE) -> None:
         self._event_buffer: list[EventSignal] = []
         self._buffer_size = event_buffer_size
         self._preferences: list[Preference] = []
@@ -205,7 +205,7 @@ class MARSBeliefMemory:
             "timestamp": time.time(),
         })
 
-    def stats(self) -> dict:
+    def stats(self) -> dict[str, int | float]:
         """Return operational statistics for the belief memory."""
         return {
             "event_buffer_size": len(self._event_buffer),

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Any, Optional
 
 
 @dataclass
@@ -45,7 +45,7 @@ class CANTANTE:
     4. 信用分数用于指导后续配置选择
     """
 
-    def __init__(self, credit_decay: float = 0.95):
+    def __init__(self, credit_decay: float = 0.95) -> None:
         self._agents: dict[str, AgentContribution] = {}
         self._history: list[AttributionRecord] = []
         self._credit_decay = credit_decay

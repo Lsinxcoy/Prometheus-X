@@ -44,7 +44,7 @@ class SpeculativeEvolution:
     4. 早终止：候选适应度超过历史均值+阈值
     """
 
-    def __init__(self, early_termination_threshold: float = SPECULATIVE_EARLY_TERMINATION_THRESHOLD):
+    def __init__(self, early_termination_threshold: float = SPECULATIVE_EARLY_TERMINATION_THRESHOLD) -> None:
         self._threshold = early_termination_threshold
         self._candidates: list[ForkCandidate] = []
         self._completed: list[ForkCandidate] = []

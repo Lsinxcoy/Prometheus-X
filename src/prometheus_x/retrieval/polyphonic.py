@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 from collections import defaultdict
-from typing import Optional
+from typing import Callable, Optional
 
 import numpy as np
 
@@ -63,7 +63,7 @@ class PolyphonicRetriever:
         "tunnel": 0.85,
     }
 
-    def __init__(self, store: SQLiteStore, embedding_fn=None):
+    def __init__(self, store: SQLiteStore, embedding_fn: Callable[[str], list[float]] | None = None) -> None:
         self._store = store
         self._embed = embedding_fn  # Callable[[str], list[float]]
         self._cache: dict[str, tuple[float, list[MemoryEntry]]] = {}

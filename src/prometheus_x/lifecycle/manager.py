@@ -6,6 +6,7 @@ Sources: MnemosyneV3 lifecycle/manager.py + Prometheus V8/V11 + CIP_Hermes_v2 me
 
 from __future__ import annotations
 
+import sqlite3
 import time
 
 from prometheus_x.core.constants import (
@@ -44,7 +45,7 @@ class WeibullForgettingEngine:
     """Batch Weibull retention computation and auto-expiration.
     Source: MnemosyneV3 lifecycle/manager.py:19-55."""
 
-    def __init__(self, store: SQLiteStore):
+    def __init__(self, store: SQLiteStore) -> None:
         self._store = store
         self.expired_count = 0
 
@@ -83,7 +84,7 @@ class BankMigrationEngine:
     """4-layer bank auto-migration with tier-specific Weibull params.
     Source: MnemosyneV3 lifecycle/manager.py:153-208."""
 
-    def __init__(self, store: SQLiteStore):
+    def __init__(self, store: SQLiteStore) -> None:
         self._store = store
         self.migration_count = 0
 
@@ -121,7 +122,7 @@ class VeracityConsolidator:
     """Bayesian confidence merge for conflicting memories.
     Source: MnemosyneV3 lifecycle/manager.py:58-151."""
 
-    def __init__(self, store: SQLiteStore):
+    def __init__(self, store: SQLiteStore) -> None:
         self._store = store
         self.consolidated_count = 0
 
@@ -180,7 +181,7 @@ class ZeroLLMLifecycle:
         promote_after_reinforce: int = ZERO_LLM_PROMOTE_AFTER,
         decay_threshold_days: int = ZERO_LLM_DECAY_DAYS,
         forget_utility_threshold: float = ZERO_LLM_FORGET_UTILITY,
-    ):
+    ) -> None:
         self._promote_after = promote_after_reinforce
         self._decay_days = decay_threshold_days
         self._forget_threshold = forget_utility_threshold
@@ -203,7 +204,7 @@ class CasesToSkillsExtractor:
     """Auto-extract Procedural Skills from successful cases.
     Source: MnemosyneV3 agent/experience.py:54-64."""
 
-    def __init__(self, store: SQLiteStore, min_cases: int = 3):
+    def __init__(self, store: SQLiteStore, min_cases: int = 3) -> None:
         self._store = store
         self._min_cases = min_cases
 
@@ -229,7 +230,7 @@ class CasesToSkillsExtractor:
                 extracted += 1
         return extracted
 
-    def _create_skill_from_cases(self, cases) -> None:
+    def _create_skill_from_cases(self, cases: list[sqlite3.Row]) -> None:
         """Create a Procedural skill from successful cases."""
         contents = [dict(c)["content"] for c in cases]
         skill = MemoryEntry(
@@ -248,7 +249,7 @@ class LifecycleManager:
     """Unified lifecycle orchestrator — runs all 4 engines + ZeroLLM + Skills.
     Source: MnemosyneV3 lifecycle/manager.py run_maintenance()."""
 
-    def __init__(self, store: SQLiteStore):
+    def __init__(self, store: SQLiteStore) -> None:
         self._store = store
         self.forgetting = WeibullForgettingEngine(store)
         self.migration = BankMigrationEngine(store)

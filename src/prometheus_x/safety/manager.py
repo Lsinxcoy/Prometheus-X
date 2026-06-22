@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass, field
+from typing import Callable, Optional
 
 from prometheus_x.core.constants import (
     CIRCUIT_BREAKER_FAILURE_THRESHOLD,
@@ -25,7 +26,7 @@ from prometheus_x.core.schema import CircuitState, MemoryEntry
 class CircuitBreaker:
     """3-state circuit breaker: CLOSED → OPEN → HALF_OPEN."""
 
-    def __init__(self, failure_threshold: int = CIRCUIT_BREAKER_FAILURE_THRESHOLD, recovery_timeout: float = CIRCUIT_BREAKER_RECOVERY_TIMEOUT):
+    def __init__(self, failure_threshold: int = CIRCUIT_BREAKER_FAILURE_THRESHOLD, recovery_timeout: float = CIRCUIT_BREAKER_RECOVERY_TIMEOUT) -> None:
         self._threshold = failure_threshold
         self._recovery_timeout = recovery_timeout
         self._state = CircuitState.CLOSED
@@ -90,7 +91,7 @@ FORBIDDEN_PATTERNS: dict[str, list[str]] = {
 class ForbiddenOpsChecker:
     """20-category forbidden operations with frequency monitoring."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._compiled = {
             cat: [re.compile(p) for p in patterns]
             for cat, patterns in FORBIDDEN_PATTERNS.items()
@@ -210,7 +211,7 @@ class CodeSlopDetector:
     Dimensions 6-7: stop-slop (Hardik Pandya) + impeccable (pbakaus)
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._dangerous_patterns = re.compile(
             r"api_key\s*=\s*['\"]|password\s*=\s*['\"]|secret\s*=\s*['\"]|"
             r"eval\(|exec\(|subprocess.*shell=True|__import__"
@@ -287,7 +288,7 @@ class VerificationIronLaw:
 
     STEP_NAMES = ["IDENTIFY", "RUN", "READ", "VERIFY", "APPLY"]
 
-    def verify(self, claim: str, test_fn=None) -> tuple[bool, list[str]]:
+    def verify(self, claim: str, test_fn: Callable[[], bool] | None = None) -> tuple[bool, list[str]]:
         """Verify a claim through the 5-step iron law process."""
         steps_passed = []
 
@@ -359,7 +360,7 @@ class SafetyReport:
 class SafetyManager:
     """Unified safety: 4-layer defense + FiveGates + CodeSlop + IronLaw."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.circuit_breaker = CircuitBreaker()
         self.forbidden_ops = ForbiddenOpsChecker()
         self.five_gates = FiveGates()

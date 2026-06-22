@@ -35,7 +35,7 @@ class OrganContext:
 class LLMClient:
     """OpenAI-compatible LLM client with heuristic fallback."""
 
-    def __init__(self, api_key: str = "", base_url: str = "https://openrouter.ai/api/v1"):
+    def __init__(self, api_key: str = "", base_url: str = "https://openrouter.ai/api/v1") -> None:
         self._api_key = api_key
         self._base_url = base_url
 
@@ -56,7 +56,7 @@ class LLMClient:
         except Exception:
             return self._heuristic_fallback(messages)
 
-    def _heuristic_fallback(self, messages: list[dict]) -> str:
+    def _heuristic_fallback(self, messages: list[dict[str, str]]) -> str:
         if messages:
             return f"[heuristic] Processed: {messages[-1].get('content', '')[:100]}"
         return "[heuristic] Empty input"
@@ -70,7 +70,7 @@ class BaseOrgan:
     """12-Factor Organ base class.
     Each organ: name + description + system_prompt + tools + process."""
 
-    def __init__(self, name: str, description: str, llm: Optional[LLMClient] = None):
+    def __init__(self, name: str, description: str, llm: Optional[LLMClient] = None) -> None:
         self.name = name
         self.description = description
         self._llm = llm or LLMClient()
@@ -79,7 +79,7 @@ class BaseOrgan:
         """Return the system prompt for this organ."""
         return f"You are {self.name}: {self.description}"
 
-    def tools(self) -> list[dict]:
+    def tools(self) -> list[dict[str, Any]]:
         """Return the list of tools available to this organ."""
         return []
 
@@ -138,7 +138,7 @@ class DNAExtractor:
 class TaotieOrgan(BaseOrgan):
     """饕餮 — DNA extraction from raw code."""
 
-    def __init__(self, llm: Optional[LLMClient] = None):
+    def __init__(self, llm: Optional[LLMClient] = None) -> None:
         super().__init__("Taotie", "Ingest raw code and extract DNA feature vectors", llm)
         self.dna_extractor = DNAExtractor()
 
@@ -154,7 +154,7 @@ class TaotieOrgan(BaseOrgan):
 class NuwaOrgan(BaseOrgan):
     """女娲 — Generate candidate patches based on DNA analysis using LLM."""
 
-    def __init__(self, llm: Optional[LLMClient] = None):
+    def __init__(self, llm: Optional[LLMClient] = None) -> None:
         super().__init__("Nuwa", "Generate candidate patches from DNA analysis", llm)
 
     async def process(self, ctx: OrganContext) -> OrganContext:
@@ -201,7 +201,7 @@ class DarwinOrgan(BaseOrgan):
 
     MUTATION_OPS = ["crossover", "point_mutation", "deletion", "insertion", "duplication"]
 
-    def __init__(self, llm: Optional[LLMClient] = None):
+    def __init__(self, llm: Optional[LLMClient] = None) -> None:
         super().__init__("Darwin", "Mutate and evolve candidate patches", llm)
 
     async def process(self, ctx: OrganContext) -> OrganContext:
@@ -252,7 +252,7 @@ class PoolOrgan(BaseOrgan):
 
     DANGEROUS_PATTERNS = re.compile(r"\beval\b|\bexec\b|\bos\.system\b|\bsubprocess\b")
 
-    def __init__(self, llm: Optional[LLMClient] = None):
+    def __init__(self, llm: Optional[LLMClient] = None) -> None:
         super().__init__("Pool", "Sandbox validation of evolved candidates", llm)
 
     async def process(self, ctx: OrganContext) -> OrganContext:
@@ -283,7 +283,7 @@ class GuardOrgan(BaseOrgan):
 
     SAFETY_THRESHOLD = GUARD_SAFETY_THRESHOLD  # Non-negotiable
 
-    def __init__(self, llm: Optional[LLMClient] = None):
+    def __init__(self, llm: Optional[LLMClient] = None) -> None:
         super().__init__("Guard", "Promotion decision with safety gate", llm)
 
     async def process(self, ctx: OrganContext) -> OrganContext:
@@ -325,7 +325,7 @@ class OrganPipeline:
     """Build and run the 5-organ pipeline.
     Source: CIP_Hermes_v2 organs/base.py lifecycle."""
 
-    def __init__(self, llm: Optional[LLMClient] = None):
+    def __init__(self, llm: Optional[LLMClient] = None) -> None:
         self.organs = [
             TaotieOrgan(llm),
             NuwaOrgan(llm),

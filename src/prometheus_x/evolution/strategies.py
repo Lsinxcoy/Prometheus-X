@@ -23,7 +23,7 @@ from prometheus_x.evolution.layers import EvolutionLayer, MutationResult
 class UCB1Bandit:
     """UCB1 formula for learning-based layer selection."""
 
-    def __init__(self, arm_names: list[str]):
+    def __init__(self, arm_names: list[str]) -> None:
         self._arms = arm_names
         self._stats: dict[str, dict] = {
             name: {"pulls": 1, "total_reward": 0.0}
@@ -55,7 +55,7 @@ class UCB1Bandit:
 class IslandEvolution:
     """Multi-island parallel evolution with ring migration."""
 
-    def __init__(self, layers: list[EvolutionLayer], num_islands: int = 4, migration_interval: int = 10):
+    def __init__(self, layers: list[EvolutionLayer], num_islands: int = 4, migration_interval: int = 10) -> None:
         self._layers = layers
         self._num_islands = num_islands
         self._migration_interval = migration_interval
@@ -70,7 +70,7 @@ class IslandEvolution:
             island_idx = i % self._num_islands
             self._populations[island_idx].append(genome)
 
-        def evolve_island(idx: int):
+        def evolve_island(idx: int) -> None:
             island_pop = self._populations[idx]
             for genome in island_pop:
                 layer = random.choice(self._layers)
@@ -121,7 +121,7 @@ class ForwardDirection:
 
 class LateralDirection:
     """Exploratory search maintaining diversity."""
-    def __init__(self):
+    def __init__(self) -> None:
         self._seen_fingerprints: set[str] = set()
 
     def apply(self, genome: EvolutionGenome, layers: list[EvolutionLayer]) -> MutationResult:

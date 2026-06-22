@@ -11,7 +11,7 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 
@@ -199,7 +199,7 @@ _JSON_FIELDS = {"tags", "source_memory_ids", "metadata"}
 class SQLiteStore:
     """Thread-safe SQLite store with FTS5 and vector BLOB support."""
 
-    def __init__(self, db_path: str | Path = ":memory:"):
+    def __init__(self, db_path: str | Path = ":memory:") -> None:
         self._db_path = str(db_path)
         self._local = threading.local()
         self._write_lock = threading.Lock()
@@ -384,7 +384,7 @@ class SQLiteStore:
     # Serialization helpers
     # ------------------------------------------------------------------
 
-    def _entry_to_row(self, entry: MemoryEntry) -> dict:
+    def _entry_to_row(self, entry: MemoryEntry) -> dict[str, Any]:
         data = {}
         for f in entry.__dataclass_fields__:
             val = getattr(entry, f)

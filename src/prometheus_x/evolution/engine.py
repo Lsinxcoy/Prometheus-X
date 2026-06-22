@@ -42,7 +42,7 @@ from prometheus_x.evolution.strategies import (
 class EvolutionEngine:
     """Unified evolution engine combining all mechanisms."""
 
-    def __init__(self, num_islands: int = 4):
+    def __init__(self, num_islands: int = 4) -> None:
         # All 12 layers
         self.layers: list[EvolutionLayer] = [
             L0MetaParams(), L1Strategy(), L2Skill(), L3Config(),

@@ -11,6 +11,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any
 
 
 class EvalType(Enum):
@@ -59,7 +60,7 @@ class EvalHarness:
     Source: affaan-m/ECC eval-harness skill.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._evals: list[EvalResult] = []
         self._baselines: dict[str, RegressionBaseline] = {}
         self._history: list[dict] = []
@@ -129,7 +130,7 @@ class EvalHarness:
         self._baselines[name] = baseline
         return baseline
 
-    def check_regression(self, baseline_name: str) -> dict:
+    def check_regression(self, baseline_name: str) -> dict[str, Any]:
         """Check if current evals match a baseline."""
         if baseline_name not in self._baselines:
             return {"error": f"Baseline {baseline_name} not found"}

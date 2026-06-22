@@ -7,6 +7,7 @@ Sources: Prometheus V8 governance/ + V11 governance/.
 from __future__ import annotations
 
 import time
+from typing import Any
 
 from prometheus_x.core.constants import (
     AUTONOMY_FREQUENCY_LIMIT,
@@ -72,7 +73,7 @@ AUTONOMY_RULES: dict[str, AutonomyLevel] = {
 class AutonomyManager:
     """5-level autonomy with frequency limiting and time windows."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._action_counts: dict[str, list[float]] = {}
         self._cooldowns: dict[str, float] = {}
 
@@ -102,7 +103,7 @@ class AutonomyManager:
 class TrustManager:
     """3-level trust: PENDING → HIGH_SIGNAL → VERIFIED."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._trust: dict[str, TrustLevel] = {}
         self._sources: dict[str, set[str]] = {}
         self._usage: dict[str, list[float]] = {}
@@ -195,13 +196,13 @@ class EvolutionGrill:
     Now supports: AI asks human → human answers → AI追问 → consensus.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._rounds = 0
         self._thresholds = GRILL_THRESHOLDS
         self._ai_questions: list[str] = []  # AI-generated questions for human
         self._human_answers: list[str] = []
 
-    def grill(self, proposal: dict) -> tuple[bool, list[str]]:
+    def grill(self, proposal: dict[str, str]) -> tuple[bool, list[str]]:
         """Multi-round interrogation. Each round raises the bar."""
         self._rounds += 1
         threshold = self._thresholds[min(self._rounds - 1, len(self._thresholds) - 1)]
@@ -220,7 +221,7 @@ class EvolutionGrill:
             self._rounds = 0  # Reset on success
         return passed, answers
 
-    def ask_human(self, proposal: dict) -> list[str]:
+    def ask_human(self, proposal: dict[str, str]) -> list[str]:
         """AI generates clarifying questions for the human (bidirectional grill).
 
         Source: mattpocock/skills grill-me — AI asks questions to eliminate ambiguity.
@@ -285,7 +286,7 @@ class EvolutionGrill:
 class DriftDetector:
     """4-dimension drift detection: policy, behavior, performance, distribution."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._baselines: dict[str, float] = {}
         self._current: dict[str, float] = {}
 
@@ -317,7 +318,7 @@ class DriftDetector:
 class GovernanceManager:
     """Unified governance: constitution + autonomy + trust + confidence + grill + drift."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.principles = CONSTITUTION_PRINCIPLES
         self.autonomy = AutonomyManager()
         self.trust = TrustManager()
@@ -325,7 +326,7 @@ class GovernanceManager:
         self.grill = EvolutionGrill()
         self.drift = DriftDetector()
 
-    def audit(self, entry: MemoryEntry, action: str) -> dict:
+    def audit(self, entry: MemoryEntry, action: str) -> dict[str, Any]:
         """Full governance audit for a proposed action."""
         # Trust check
         trust = self.trust.get_trust(entry.id)

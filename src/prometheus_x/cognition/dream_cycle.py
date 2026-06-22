@@ -11,6 +11,7 @@ import math
 import time
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any
 
 from prometheus_x.core.constants import (
     DREAM_MIN_NOTES,
@@ -66,7 +67,7 @@ class DreamCycleEngine:
         consolidation_interval: int = 10,
         entropy_threshold: float = 0.7,
         min_notes_for_consolidation: int = DREAM_MIN_NOTES,
-    ):
+    ) -> None:
         self._interval = consolidation_interval
         self._entropy_threshold = entropy_threshold
         self._min_notes = min_notes_for_consolidation
@@ -145,7 +146,7 @@ class DreamCycleEngine:
         scored.sort(key=lambda x: x[0], reverse=True)
         return [note for _, note in scored[:20]]
 
-    def _phase_simulate(self, notes: list[DreamNote]) -> list[dict]:
+    def _phase_simulate(self, notes: list[DreamNote]) -> list[dict[str, Any]]:
         """Rule-based counterfactual reasoning with causal chains.
 
         For failures: generates alternative action paths with predicted outcomes.
@@ -210,7 +211,7 @@ class DreamCycleEngine:
             simulations.append(sim)
         return simulations
 
-    def _phase_evaluate(self, simulations: list[dict]) -> list[dict]:
+    def _phase_evaluate(self, simulations: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """评估模拟结果的效用"""
         for sim in simulations:
             total_confidence = 0.0
@@ -222,7 +223,7 @@ class DreamCycleEngine:
             sim["value"] = sim["avg_confidence"] * len(sim["counterfactuals"])
         return simulations
 
-    def _phase_distill(self, evaluated: list[dict]) -> list[dict]:
+    def _phase_distill(self, evaluated: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """提取共同模式"""
         patterns = []
         # 从counterfactuals中提取高频action
@@ -308,7 +309,7 @@ class DreamCycleEngine:
         """Return a copy of all consolidated skills."""
         return list(self._skills)
 
-    def get_dream_log(self) -> list[dict]:
+    def get_dream_log(self) -> list[dict[str, Any]]:
         """Return a copy of the dream operation log."""
         return list(self._dream_log)
 

@@ -11,6 +11,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any
 
 
 # ---------------------------------------------------------------------------
@@ -30,7 +31,7 @@ class LotkaVolterraUpdater:
     """Update skill utility using Lotka-Volterra equations.
     du_i/dt = r_i * u_i * (1 - u_i/K) + Σ α_ij * u_i * u_j"""
 
-    def __init__(self, carrying_capacity: float = 1.0, growth_rate: float = 0.1):
+    def __init__(self, carrying_capacity: float = 1.0, growth_rate: float = 0.1) -> None:
         self._K = carrying_capacity
         self._r = growth_rate
 
@@ -55,11 +56,11 @@ class LotkaVolterraUpdater:
 class SkillEcosystem:
     """Full Lotka-Volterra skill ecosystem manager."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._skills: dict[str, SkillState] = {}
         self._updater = LotkaVolterraUpdater()
 
-    def register(self, name: str, interactions: dict[str, float] = None) -> None:
+    def register(self, name: str, interactions: dict[str, float] | None = None) -> None:
         """Register a new skill in the ecosystem."""
         self._skills[name] = SkillState(name=name, interactions=interactions or {})
 
@@ -109,7 +110,7 @@ class SkillEcosystem:
 class LyapunovMonitor:
     """Monitor potential function monotonicity — evolution must never regress."""
 
-    def __init__(self, regression_window: int = 10, max_regression_rate: float = 0.1):
+    def __init__(self, regression_window: int = 10, max_regression_rate: float = 0.1) -> None:
         self._window = regression_window
         self._max_rate = max_regression_rate
         self._potential_history: list[float] = []
@@ -133,7 +134,7 @@ class LyapunovMonitor:
 class ENashMonitor:
     """ε-Nash: no organ can unilaterally improve > ε."""
 
-    def __init__(self, epsilon: float = 0.05):
+    def __init__(self, epsilon: float = 0.05) -> None:
         self._epsilon = epsilon
         self._payoffs: dict[str, float] = {}
 
@@ -157,11 +158,11 @@ class ENashMonitor:
 class EDREEquilibrium:
     """Combined EDRE equilibrium monitor."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.lyapunov = LyapunovMonitor()
         self.epsilon_nash = ENashMonitor()
 
-    def check(self) -> dict:
+    def check(self) -> dict[str, Any]:
         """Check EDRE equilibrium: Lyapunov monotonicity + ε-Nash.
 
         Should be called periodically during evolution to verify
@@ -193,7 +194,7 @@ TRIGGER_PATTERNS = {
 class ForkController:
     """Detect trigger signals in reasoning trace and fork speculative candidates."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._candidates: list[dict] = []
         self._elastic_pool_verify: list[dict] = []  # LIFO
         self._elastic_pool_perf: list[dict] = []    # FIFO
@@ -280,7 +281,7 @@ class RuleBasedPredictor:
 class ToolFitnessPredictor:
     """3-layer predictor: RuleBased → LLM → Trained."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._rule_based = RuleBasedPredictor()
         self._history: list[dict] = []
 
@@ -312,7 +313,7 @@ class ToolFitnessPredictor:
 class OperationalMirror:
     """Detect pathological evolution behaviors."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._edit_history: list[dict] = []
         self._task_results: dict[str, list[float]] = {}
 
