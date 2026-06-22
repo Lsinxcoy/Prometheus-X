@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  prometheus-x:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - prometheus-data:/app/data
+volumes:
+  prometheus-data:
